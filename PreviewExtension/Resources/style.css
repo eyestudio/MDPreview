@@ -1,0 +1,285 @@
+/* MDPreview — Typora-inspired theme with light/dark mode */
+
+:root {
+    --bg: #ffffff;
+    --text: #333333;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    --border: #e0e0e0;
+    --border-light: #eaeaea;
+    --code-bg: #f6f8fa;
+    --code-text: #333333;
+    --blockquote-border: #dcdcdc;
+    --blockquote-text: #555555;
+    --link: #4183c4;
+    --table-stripe: #f9f9f9;
+    --table-border: #dfe2e5;
+    --hr: #e0e0e0;
+    --mark-bg: #fff3b0;
+    --kbd-bg: #fafbfc;
+    --kbd-border: #d1d5da;
+    --checkbox-border: #b4b4b4;
+    --heading-border: #eaecef;
+    --footnote-bg: #f8f8f8;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #1e1e1e;
+        --text: #c9d1d9;
+        --text-secondary: #8b949e;
+        --text-tertiary: #6e7681;
+        --border: #30363d;
+        --border-light: #21262d;
+        --code-bg: #161b22;
+        --code-text: #c9d1d9;
+        --blockquote-border: #3b434b;
+        --blockquote-text: #8b949e;
+        --link: #58a6ff;
+        --table-stripe: #161b22;
+        --table-border: #30363d;
+        --hr: #30363d;
+        --mark-bg: #634d00;
+        --kbd-bg: #161b22;
+        --kbd-border: #30363d;
+        --checkbox-border: #6e7681;
+        --heading-border: #21262d;
+        --footnote-bg: #161b22;
+    }
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji";
+    line-height: 1.5;
+    word-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+}
+
+#content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px 32px 40px;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    margin-top: 1.2em;
+    margin-bottom: 0.4em;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+}
+
+h1 { font-size: 1.8em; padding-bottom: 0.25em; border-bottom: 1px solid var(--heading-border); }
+h2 { font-size: 1.4em; padding-bottom: 0.2em; border-bottom: 1px solid var(--heading-border); }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1.05em; }
+h5 { font-size: 1em; }
+h6 { font-size: 0.9em; color: var(--text-secondary); }
+
+h1:first-child, h2:first-child, h3:first-child { margin-top: 0; }
+
+/* Paragraphs */
+p {
+    margin-bottom: 0.8em;
+}
+
+/* Links */
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+
+/* Bold & Italic */
+strong { font-weight: 600; }
+
+/* Blockquote */
+blockquote {
+    margin: 0 0 0.8em 0;
+    padding: 0.4em 0.8em;
+    border-left: 4px solid var(--blockquote-border);
+    color: var(--blockquote-text);
+}
+blockquote > :last-child { margin-bottom: 0; }
+
+/* Lists */
+ul, ol {
+    margin-bottom: 0.8em;
+    padding-left: 1.8em;
+}
+li {
+    margin-bottom: 0.15em;
+}
+li > ul, li > ol {
+    margin-bottom: 0;
+}
+
+/* Task lists */
+.contains-task-list {
+    list-style: none;
+    padding-left: 1.5em;
+}
+.task-list-item {
+    position: relative;
+}
+.task-list-item-checkbox {
+    margin-right: 0.4em;
+    vertical-align: middle;
+}
+
+/* Code — inline */
+code {
+    font-family: "SF Mono", "Fira Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+}
+
+/* Code — block */
+pre {
+    margin-bottom: 1em;
+    background: var(--code-bg);
+    border-radius: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+pre code {
+    display: block;
+    padding: 12px 14px;
+    background: none;
+    font-size: 0.85em;
+    line-height: 1.45;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    margin-bottom: 1em;
+    border-collapse: collapse;
+    border-spacing: 0;
+    overflow: auto;
+    display: block;
+}
+thead { background: var(--code-bg); }
+th, td {
+    padding: 6px 10px;
+    border: 1px solid var(--table-border);
+    text-align: left;
+}
+tr:nth-child(even) { background: var(--table-stripe); }
+
+/* Horizontal rule */
+hr {
+    height: 1px;
+    margin: 1.5em 0;
+    background: var(--hr);
+    border: none;
+}
+
+/* Images */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0.8em auto;
+    border-radius: 4px;
+}
+
+/* Mark / highlight */
+mark {
+    background: var(--mark-bg);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+}
+
+/* Keyboard */
+kbd {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.85em;
+    background: var(--kbd-bg);
+    border: 1px solid var(--kbd-border);
+    border-radius: 3px;
+    padding: 0.1em 0.4em;
+    box-shadow: inset 0 -1px 0 var(--kbd-border);
+}
+
+/* Strikethrough */
+del, s {
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+}
+
+/* Subscript / Superscript */
+sub, sup {
+    font-size: 0.8em;
+    line-height: 0;
+}
+
+/* Footnotes */
+.footnotes-sep {
+    margin-top: 1.5em;
+}
+.footnotes {
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    background: var(--footnote-bg);
+    padding: 0.8em 1.2em;
+    border-radius: 6px;
+    margin-top: 0.5em;
+}
+.footnotes ol {
+    padding-left: 1.5em;
+}
+
+/* Math */
+.math-block {
+    margin: 0.8em 0;
+    text-align: center;
+    overflow-x: auto;
+}
+.math-inline {
+    display: inline;
+}
+
+/* Mermaid */
+.mermaid {
+    text-align: center;
+    margin: 1em 0;
+    background: transparent;
+}
+
+/* Definition lists (if any) */
+dt { font-weight: 600; margin-top: 1em; }
+dd { margin-left: 1.5em; margin-bottom: 0.5em; }
+
+/* Selection */
+::selection {
+    background: rgba(65, 131, 196, 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+    ::selection {
+        background: rgba(88, 166, 255, 0.3);
+    }
+}
