@@ -1,50 +1,55 @@
 import SwiftUI
 
 struct ContentView: View {
+    private let githubURL = URL(string: "https://github.com/eyestudio/MDPreview")!
+
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "doc.richtext")
-                .font(.system(size: 64))
-                .foregroundStyle(.secondary)
+        VStack(spacing: 13) {
+            Image("AboutIllustration")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 144, height: 144)
+                .padding(.top, 6)
 
             Text("MDPreview")
                 .font(.title)
                 .fontWeight(.semibold)
 
-            Text("此应用为 Finder 中的 Markdown 文件提供快速预览支持。")
+            Text("Quick Look preview for Markdown files in Finder.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
             Divider()
-                .padding(.horizontal, 40)
+                .padding(.horizontal, 32)
 
             VStack(alignment: .leading, spacing: 8) {
-                Label("空格键预览 Markdown 渲染效果", systemImage: "eye")
-                Label("GFM 表格、任务列表、删除线", systemImage: "tablecells")
-                Label("代码块语法高亮", systemImage: "chevron.left.forwardslash.chevron.right")
-                Label("数学公式 (KaTeX)", systemImage: "function")
-                Label("Mermaid 图表", systemImage: "chart.bar.doc.horizontal")
-                Label("自动跟随深色 / 浅色模式", systemImage: "circle.lefthalf.filled")
+                Label("Press Space to preview rendered Markdown", systemImage: "eye")
+                Label("GFM tables, task lists, and strikethrough", systemImage: "tablecells")
+                Label("Syntax highlighting for code blocks", systemImage: "chevron.left.forwardslash.chevron.right")
+                Label("KaTeX math rendering", systemImage: "function")
+                Label("Mermaid diagrams", systemImage: "chart.bar.doc.horizontal")
+                Label("Automatic light and dark appearance", systemImage: "circle.lefthalf.filled")
             }
             .font(.callout)
             .foregroundStyle(.secondary)
 
-            Text("请将此应用保留在「应用程序」文件夹中以确保扩展正常工作。")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-                .padding(.top, 8)
+            Link(destination: githubURL) {
+                Label("View on GitHub", systemImage: "arrow.up.right.square")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .padding(.top, 3)
 
-            Text("v\(BuildInfo.version)  构建时间: \(BuildInfo.buildTime)")
+            Text("v\(BuildInfo.version) (Build \(BuildInfo.build))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .padding(.top, 4)
+                .padding(.top, 3)
         }
-        .padding(40)
-        .frame(width: 420)
+        .padding(32)
+        .frame(width: 425, height: 614)
     }
-}
-
-#Preview {
-    ContentView()
 }

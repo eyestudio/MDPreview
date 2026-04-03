@@ -1,6 +1,7 @@
 import AppKit
 import os.log
 import QuickLookUI
+import UniformTypeIdentifiers
 import WebKit
 
 private let logger = OSLog(
@@ -53,18 +54,173 @@ class PreviewViewController: NSViewController, QLPreviewingController {
                 return
             }
 
-            let resourceDir = templateURL.deletingLastPathComponent()
+            let baseDir = url.deletingLastPathComponent()
+            let processed = embedLocalImages(in: markdownString, baseDir: baseDir)
 
-            pendingMarkdown = markdownString
-            pendingBaseDir = url.deletingLastPathComponent().absoluteString
+            pendingMarkdown = processed
+            pendingBaseDir = baseDir.absoluteString
             completionHandler = handler
 
-            webView.loadFileURL(templateURL, allowingReadAccessTo: resourceDir)
+            webView.loadFileURL(templateURL, allowingReadAccessTo: URL(fileURLWithPath: "/"))
 
         } catch {
             os_log("Failed: %{public}@", log: logger, type: .error, error.localizedDescription)
             handler(error)
         }
+    }
+
+    private func embedLocalImages(in markdown: String, baseDir: URL) -> String {
+        var result = markdown
+
+        result = replaceMatches(
+            in: result,
+            pattern: #"!\[([^\]]*)\]\(([^)]+)\)"#
+        ) { match, source in
+            guard
+                let fullRange = Range(match.range, in: source),
+                let altRange = Range(match.range(at: 1), in: source),
+                let destinationRange = Range(match.range(at: 2), in: source),
+                let destination = markdownDestination(from: String(source[destinationRange])),
+                let dataURI = localImageDataURI(for: destination.path, baseDir: baseDir)
+            else {
+                return nil
+            }
+
+            let alt = String(source[altRange])
+            return (fullRange, "![\(alt)](\(dataURI)\(destination.suffix))")
+        }
+
+        result = replaceMatches(
+            in: result,
+            pattern: #"(?mi)^\[([^\]]+)\]:[ \t]*(?:<([^>]+)>|(\S+))(.*)$"#
+        ) { match, source in
+            guard
+                let fullRange = Range(match.range, in: source),
+                let labelRange = Range(match.range(at: 1), in: source),
+                let remainderRange = Range(match.range(at: 4), in: source)
+            else {
+                return nil
+            }
+
+            let path: String
+            if let wrappedRange = Range(match.range(at: 2), in: source) {
+                path = String(source[wrappedRange])
+            } else if let bareRange = Range(match.range(at: 3), in: source) {
+                path = String(source[bareRange])
+            } else {
+                return nil
+            }
+
+            guard let dataURI = localImageDataURI(for: path, baseDir: baseDir) else {
+                return nil
+            }
+
+            let label = String(source[labelRange])
+            let remainder = String(source[remainderRange])
+            return (fullRange, "[\(label)]: \(dataURI)\(remainder)")
+        }
+
+        result = replaceMatches(
+            in: result,
+            pattern: #"(?i)<img\b([^>]*?)\bsrc\s*=\s*(['"])(.*?)\2([^>]*)>"#
+        ) { match, source in
+            guard
+                let fullRange = Range(match.range, in: source),
+                let prefixRange = Range(match.range(at: 1), in: source),
+                let quoteRange = Range(match.range(at: 2), in: source),
+                let srcRange = Range(match.range(at: 3), in: source),
+                let suffixRange = Range(match.range(at: 4), in: source),
+                let dataURI = localImageDataURI(for: String(source[srcRange]), baseDir: baseDir)
+            else {
+                return nil
+            }
+
+            let prefix = String(source[prefixRange])
+            let quote = String(source[quoteRange])
+            let suffix = String(source[suffixRange])
+            return (fullRange, "<img\(prefix)src=\(quote)\(dataURI)\(quote)\(suffix)>")
+        }
+
+        return result
+    }
+
+    private func replaceMatches(
+        in source: String,
+        pattern: String,
+        transform: (NSTextCheckingResult, String) -> (Range<String.Index>, String)?
+    ) -> String {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+            return source
+        }
+
+        var result = source
+        let matches = regex.matches(in: source, range: NSRange(source.startIndex..., in: source))
+        for match in matches.reversed() {
+            guard let (range, replacement) = transform(match, source) else { continue }
+            result.replaceSubrange(range, with: replacement)
+        }
+        return result
+    }
+
+    private func markdownDestination(from rawValue: String) -> (path: String, suffix: String)? {
+        let trimmed = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
+        if trimmed.hasPrefix("<"), let end = trimmed.firstIndex(of: ">") {
+            let path = String(trimmed[trimmed.index(after: trimmed.startIndex)..<end])
+            let suffix = String(trimmed[trimmed.index(after: end)...])
+            return (path, suffix)
+        }
+
+        guard let separator = trimmed.firstIndex(where: \.isWhitespace) else {
+            return (trimmed, "")
+        }
+
+        let path = String(trimmed[..<separator])
+        let suffix = String(trimmed[separator...])
+        return (path, suffix)
+    }
+
+    private func localImageDataURI(for rawPath: String, baseDir: URL) -> String? {
+        guard let imageURL = localImageURL(for: rawPath, baseDir: baseDir) else {
+            return nil
+        }
+        guard let data = try? Data(contentsOf: imageURL), data.count < 10_000_000 else {
+            return nil
+        }
+
+        let ext = imageURL.pathExtension.lowercased()
+        let mime = UTType(filenameExtension: ext)?.preferredMIMEType ?? "application/octet-stream"
+        let b64 = data.base64EncodedString()
+        return "data:\(mime);base64,\(b64)"
+    }
+
+    private func localImageURL(for rawPath: String, baseDir: URL) -> URL? {
+        let path = rawPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !path.isEmpty else { return nil }
+
+        let lowercased = path.lowercased()
+        if lowercased.hasPrefix("http://")
+            || lowercased.hasPrefix("https://")
+            || lowercased.hasPrefix("data:")
+            || lowercased.hasPrefix("//")
+        {
+            return nil
+        }
+
+        if lowercased.hasPrefix("file://"), let fileURL = URL(string: path), fileURL.isFileURL {
+            return fileURL
+        }
+
+        if URL(string: path)?.scheme != nil {
+            return nil
+        }
+
+        if path.hasPrefix("/") {
+            return URL(fileURLWithPath: path)
+        }
+
+        return baseDir.appendingPathComponent(path)
     }
 
     private func injectMarkdown() {

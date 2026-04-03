@@ -162,10 +162,11 @@ function renderMathElements() {
 
 function rewriteImagePaths() {
     if (!_baseDir) return;
+    var base = _baseDir.replace(/\/+$/, '') + '/';
     document.querySelectorAll('#content img').forEach(function(img) {
         var src = img.getAttribute('src');
-        if (src && !src.match(/^(https?:|file:|data:)/i)) {
-            img.src = _baseDir + '/' + src;
+        if (src && !src.match(/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i)) {
+            img.src = base + src;
         }
     });
 }

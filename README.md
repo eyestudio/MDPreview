@@ -21,7 +21,7 @@ A macOS Quick Look extension for beautifully rendered Markdown preview. Select a
 
 ### Download
 
-1. Download `MDPreview-1.0.dmg` from [Releases](https://github.com/eyes-Personal/MDPreview/releases)
+1. Download `MDPreview-1.1.1.dmg` from [Releases](https://github.com/eyestudio/MDPreview/releases)
 2. Drag `MDPreview.app` to `/Applications`
 3. Open the app once to register the extension
 
@@ -29,7 +29,7 @@ A macOS Quick Look extension for beautifully rendered Markdown preview. Select a
 
 ```bash
 # 1. Clone
-git clone https://github.com/eyes-Personal/MDPreview.git
+git clone https://github.com/eyestudio/MDPreview.git
 cd MDPreview
 
 # 2. Download JS dependencies

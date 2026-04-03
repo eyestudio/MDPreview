@@ -15,6 +15,10 @@ targets:
   MDPreview:
     type: application
     platform: macOS
+    preBuildScripts:
+      - name: Increment Build Number
+        path: Scripts/increment-build-number.sh
+        basedOnDependencyAnalysis: false
     sources:
       - path: App
       - path: Shared
@@ -32,8 +36,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: MDPreview
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.1.1"
+        CFBundleVersion: "45"
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         LSUIElement: true
         UTImportedTypeDeclarations:
@@ -57,6 +61,8 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-only: true
+        com.apple.security.temporary-exception.files.absolute-path.read-only:
+          - /
 
   PreviewExtension:
     type: app-extension
@@ -80,8 +86,8 @@ targets:
       path: PreviewExtension/Info.plist
       properties:
         CFBundleDisplayName: PreviewExtension
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.1.1"
+        CFBundleVersion: "45"
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         NSExtension:
           NSExtensionAttributes:
@@ -94,4 +100,7 @@ targets:
       path: PreviewExtension/PreviewExtension.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-only: true
+        com.apple.security.temporary-exception.files.absolute-path.read-only:
+          - /
         com.apple.security.network.client: true
