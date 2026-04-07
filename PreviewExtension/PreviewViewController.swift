@@ -39,12 +39,9 @@ class PreviewViewController: NSViewController, QLPreviewingController {
         os_log("Previewing: %{public}@", log: logger, type: .error, url.lastPathComponent)
 
         do {
-            let markdownString: String
-            if let utf8 = try? String(contentsOf: url, encoding: .utf8) {
-                markdownString = utf8
-            } else {
-                markdownString = try String(contentsOf: url)
-            }
+            let data = try Data(contentsOf: url)
+            let markdownString = String(data: data, encoding: .utf8)
+                ?? String(decoding: data, as: UTF8.self)
 
             let bundle = Bundle(for: type(of: self))
             guard let templateURL = bundle.url(forResource: "template", withExtension: "html") else {

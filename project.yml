@@ -15,10 +15,6 @@ targets:
   MDPreview:
     type: application
     platform: macOS
-    preBuildScripts:
-      - name: Increment Build Number
-        path: Scripts/increment-build-number.sh
-        basedOnDependencyAnalysis: false
     sources:
       - path: App
       - path: Shared
@@ -61,13 +57,15 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-only: true
-        com.apple.security.temporary-exception.files.absolute-path.read-only:
-          - /
 
   PreviewExtension:
     type: app-extension
     platform: macOS
     product: PreviewExtension
+    preBuildScripts:
+      - name: Increment Build Number
+        path: Scripts/increment-build-number.sh
+        basedOnDependencyAnalysis: false
     sources:
       - path: PreviewExtension
         excludes:
@@ -100,7 +98,6 @@ targets:
       path: PreviewExtension/PreviewExtension.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        com.apple.security.files.user-selected.read-only: true
         com.apple.security.temporary-exception.files.absolute-path.read-only:
           - /
         com.apple.security.network.client: true
