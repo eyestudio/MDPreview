@@ -32,7 +32,7 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: MDPreview
-        CFBundleShortVersionString: "1.1.1"
+        CFBundleShortVersionString: "1.1.2"
         CFBundleVersion: "45"
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         LSUIElement: true
@@ -84,7 +84,7 @@ targets:
       path: PreviewExtension/Info.plist
       properties:
         CFBundleDisplayName: PreviewExtension
-        CFBundleShortVersionString: "1.1.1"
+        CFBundleShortVersionString: "1.1.2"
         CFBundleVersion: "45"
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         NSExtension:
